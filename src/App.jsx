@@ -1,13 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { v4 } from "uuid";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import Box from "@mui/material/Box";
-import TodoList from "./compunents/TodoList";
+import TodoList from "./components/TodoList";
+
+const TODO_APP_STORAGE_KEY = 'TODO_APP';
 
 function App() {
-  const [todoList, setTodoList] = useState([]);
+  // 1. đọc localStorage trực tiếp vào useState (Lazy Initial State)
+  const [todoList, setTodoList] = useState(() => {
+    const storageTodoList = localStorage.getItem(TODO_APP_STORAGE_KEY);
+    if (storageTodoList) {
+      return JSON.parse(storageTodoList);
+    }
+    return []; // Nếu không có dữ liệu thì trả về mảng rỗng
+  });
+
   const [textInput, setTextInput] = useState("");
+  // 2. lưu dữ liệu mỗi khi todoList thay đổi
+  useEffect(() => {
+    localStorage.setItem(TODO_APP_STORAGE_KEY, JSON.stringify(todoList));
+  }, [todoList]);
 
   const onTextInputChange = (e) => {
     setTextInput(e.target.value);
@@ -41,6 +55,7 @@ function App() {
         margin: "40px auto",
       }}
     >
+      {/* ... phần return giữ nguyên ... */}
       <h3>Danh Sách Cần Làm</h3>
 
       <Box sx={{ display: "flex", gap: 1 }}>
